@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CartGuard AI — Auditor Label Rak vs. Struk Kasir</title>
+  <title>CartGuard AI — Cek Selisih Harga Label Rak vs. Struk Kasir</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Google Consent Mode v2 & GA4 Permanent Setup (G-PP6D5S7QB1) -->
@@ -32,7 +32,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- Top Navigation Bar -->
+  <!-- Top Navigation Bar (Clean Consumer View; Admin Lab hidden unless ?lab=1) -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
@@ -46,36 +46,47 @@
             <span class="font-bold text-slate-900 tracking-tight">CartGuard AI</span>
             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">StrukCek Beta</span>
           </div>
-          <p class="text-xs text-slate-500">Auditor Label Rak vs. Struk Kasir</p>
+          <p class="text-xs text-slate-500">Asisten Cek Struk Belanja Swalayan</p>
         </div>
       </div>
 
+      <!-- Consumer Navigation + Hidden Researcher Controls (?lab=1) -->
       <div class="flex items-center gap-2.5">
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Live: G-PP6D5S7QB1
-        </span>
-        <button onclick="toggleLabModal(true)" class="inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-full bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
-          <span>GA4 & Experiment Lab</span>
-          <span id="eventCounterBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-500 text-slate-950 font-bold">0</span>
-        </button>
+        <a href="#auditSection" class="text-xs font-semibold text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+          Coba Simulasi
+        </a>
+        <a href="#waitlistSection" class="text-xs font-semibold px-3.5 py-2 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs">
+          Daftar Akses Awal
+        </a>
+
+        <!-- Elemen ini tersembunyi dari pembeli umum dan hanya muncul jika URL memakai ?lab=1 -->
+        <div id="adminControls" class="hidden items-center gap-2 pl-2 border-l border-slate-200">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live: G-PP6D5S7QB1
+          </span>
+          <button onclick="toggleLabModal(true)" class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+            <span>GA4 Lab</span>
+            <span id="eventCounterBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-500 text-slate-950 font-bold">0</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section (Supports A/B Variant Testing for Phase 3) -->
+  <!-- Hero Section (Supports A/B Variant Testing via ?v=A or ?v=B) -->
   <main class="max-w-5xl mx-auto px-4 pt-10 pb-28">
     <section class="text-center max-w-3xl mx-auto">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium mb-5">
         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-        Validasi Riset Konsumen Swalayan • Tanpa Instalasi Aplikasi
+        Asisten Cek Struk Belanja • Gratis & Tanpa Instal Aplikasi
       </div>
 
       <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
         Cegah Rugi Selisih Harga & Salah Scan di Kasir Swalayan
       </h1>
       <p id="heroSubtitle" class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-        54% pembeli mengalami selisih harga rak vs. struk hingga Rp30.000+. Foto label rak & struk kasir untuk audit otomatis dalam 3 detik.
+        Banyak pembeli baru sadar di rumah kalau harga promo di rak nggak terpotong di kasir atau barang ke-scan dua kali. Cek akurasi struk belanjaan Anda dalam 3 detik langsung dari browser.
       </p>
 
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -86,112 +97,122 @@
           <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
-          100% Diproses Lokal di Browser (UU PDP)
+          Foto Aman di HP Anda (Tidak Disimpan Server)
         </div>
       </div>
 
-      <!-- Empirical Validation Metrics Strip -->
+      <!-- Consumer Value Highlights Strip -->
       <div class="mt-9 grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-center">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div class="text-2xl font-extrabold text-slate-900">54,0%</div>
-          <div class="text-xs text-slate-500 mt-1">Pembeli Pernah Kena Selisih Harga</div>
+          <div class="text-2xl font-extrabold text-slate-900">1 Foto Struk</div>
+          <div class="text-xs text-slate-500 mt-1">Cukup Foto Struk Utuh, Nggak Perlu Foto Semua Rak</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div class="text-2xl font-extrabold text-amber-600">Rp10–30rb+</div>
-          <div class="text-xs text-slate-500 mt-1">Potensi Rugi per Belanja Bulanan</div>
+          <div class="text-xs text-slate-500 mt-1">Rata-Rata Selisih Promo yang Sering Terlewat</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div class="text-2xl font-extrabold text-emerald-600">&lt; 3 Detik</div>
-          <div class="text-xs text-slate-500 mt-1">Rekonsiliasi Label Rak vs. Struk</div>
+          <div class="text-xs text-slate-500 mt-1">Langsung Ketahuan Kalau Ada Harga Meleset</div>
         </div>
       </div>
     </section>
 
-    <!-- Core Feature MVP: Interactive Audit Simulator & Upload -->
+    <!-- Step 1: Consumer Interactive Check & Receipt Upload -->
     <section id="auditSection" class="mt-12 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Langkah 1 • Core Feature MVP</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Uji Audit Harga Label Rak vs. Struk Kasir</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">1. Coba Cek Selisih Struk</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Lihat Bagaimana Cara Kerjanya</h2>
         </div>
 
         <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-          <button id="tabSampleBtn" onclick="switchMode('sample')" class="px-3.5 py-2 rounded-lg bg-white text-slate-900 shadow-xs transition">Simulasi Kasus (1-Klik)</button>
-          <button id="tabUploadBtn" onclick="switchMode('upload')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Unggah Foto Struk & Rak</button>
+          <button id="tabSampleBtn" onclick="switchMode('sample')" class="px-3.5 py-2 rounded-lg bg-white text-slate-900 shadow-xs transition">Pakai Contoh Belanjaan</button>
+          <button id="tabUploadBtn" onclick="switchMode('upload')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Unggah Foto Struk Sendiri</button>
         </div>
       </div>
 
-      <!-- Mode 1: Preset Realistic Cases -->
+      <!-- Mode 1: Natural Consumer Sample Cases -->
       <div id="sampleModePanel" class="mt-6">
         <p class="text-sm text-slate-600 leading-relaxed">
-          Sedang tidak berada di lorong swalayan? Pilih salah satu skenario belanja nyata di bawah ini untuk menguji bagaimana <strong>Multimodal Vision AI</strong> mencocokkan label harga rak dengan kode singkatan struk kasir:
+          Lagi di rumah dan nggak bawa struk belanja? Coba dulu pakai contoh belanjaan di bawah ini untuk lihat seberapa cepat sistem kami mendeteksi selisih harga rak dan struk kasir:
         </p>
 
         <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
           <button onclick="runAuditSimulation('mismatch')" class="text-left p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/40 hover:bg-amber-50 hover:border-amber-400 transition group">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Kasus #1 • Selisih Terdeteksi</span>
-              <span class="text-xs font-mono text-slate-500">6 Item Belanja</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Contoh #1 • Ada Selisih Harga</span>
+              <span class="text-xs font-mono text-slate-500">6 Barang</span>
             </div>
-            <h3 class="font-bold text-slate-900 mt-3 group-hover:text-amber-900">Belanja Mingguan (Promo KJSM & Bumbu)</h3>
+            <h3 class="font-bold text-slate-900 mt-3 group-hover:text-amber-900">Belanja Mingguan (Minyak Promo & Bumbu)</h3>
             <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Menguji deteksi promo minyak goreng yang gagal terpotong sistem kasir dan selisih harga label rak merica bubuk.
+              Lihat contoh kasus saat diskon minyak goreng nggak terpotong kasir dan harga merica bubuk beda dari label rak.
             </p>
-            <div class="mt-4 text-xs font-semibold text-amber-700">Jalankan Audit AI →</div>
+            <div class="mt-4 text-xs font-semibold text-amber-700">Cek Contoh Struk Ini →</div>
           </button>
 
           <button onclick="runAuditSimulation('accurate')" class="text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:bg-emerald-50/40 hover:border-emerald-300 transition group">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Kasus #2 • Struk Akurat</span>
-              <span class="text-xs font-mono text-slate-500">4 Item Belanja</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Contoh #2 • Hitungan Pas</span>
+              <span class="text-xs font-mono text-slate-500">4 Barang</span>
             </div>
             <h3 class="font-bold text-slate-900 mt-3 group-hover:text-emerald-900">Belanja Harian Kebutuhan Dapur</h3>
             <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Menguji verifikasi kecocokan penuh antara 4 foto label harga rak dengan cetakan struk kasir tanpa selisih.
+              Lihat contoh pengecekan cepat saat semua barang promo dan harga normal di struk sudah sesuai hitungan.
             </p>
-            <div class="mt-4 text-xs font-semibold text-emerald-700">Jalankan Audit AI →</div>
+            <div class="mt-4 text-xs font-semibold text-emerald-700">Cek Contoh Struk Ini →</div>
           </button>
         </div>
       </div>
 
-      <!-- Mode 2: Client-Side Photo Upload (Zero PII sent to GA4) -->
+      <!-- Mode 2: Asymmetric Capture (Primary: Receipt Photo | Optional: Promo Shelf Tag) -->
       <div id="uploadModePanel" class="mt-6 hidden">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <label class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-emerald-500 cursor-pointer transition bg-slate-50/50">
-            <input type="file" accept="image/*" class="hidden" onchange="handleFileSelect(this, 'rakLabel')" />
-            <div class="text-sm font-bold text-slate-800">1. Foto Label Harga Rak</div>
-            <p id="rakLabel" class="text-xs text-slate-500 mt-1">Klik untuk pilih foto label rak (JPG/PNG)</p>
+        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+          Nggak perlu repot foto semua rak belanjaan. Cukup unggah <strong>1 foto struk kasir utuh</strong> untuk mengecek barang ke-scan ganda atau salah hitung diskon. Foto label rak hanya perlu dilampirkan kalau ada barang promo tertentu yang Anda ragukan.
+        </p>
+
+        <div class="space-y-4">
+          <!-- Primary Input: Receipt -->
+          <label class="block border-2 border-dashed border-emerald-300 rounded-2xl p-6 text-center hover:border-emerald-500 cursor-pointer transition bg-emerald-50/30">
+            <input id="strukInput" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(this, 'strukLabel')" />
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-2">Utama • Wajib</span>
+            <div class="text-sm font-bold text-slate-900">1. Unggah Foto Struk Kasir Utuh</div>
+            <p id="strukLabel" class="text-xs text-slate-600 mt-1">Klik di sini untuk pilih foto struk belanja Anda (JPG/PNG)</p>
           </label>
-          <label class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-emerald-500 cursor-pointer transition bg-slate-50/50">
-            <input type="file" accept="image/*" class="hidden" onchange="handleFileSelect(this, 'strukLabel')" />
-            <div class="text-sm font-bold text-slate-800">2. Foto Struk Kasir</div>
-            <p id="strukLabel" class="text-xs text-slate-500 mt-1">Klik untuk pilih foto struk kasir (JPG/PNG)</p>
+
+          <!-- Optional Input: Selective Promo Shelf Tag -->
+          <label class="block border border-dashed border-slate-300 rounded-2xl p-4 text-center hover:border-slate-400 cursor-pointer transition bg-slate-50/60">
+            <input id="rakInput" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(this, 'rakLabel')" />
+            <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 mb-1">Opsional • Khusus Barang Promo/Diskon</span>
+            <div class="text-xs font-bold text-slate-800">2. Tambah Foto Label Rak (Jika Sempat Foto Saat Belanja)</div>
+            <p id="rakLabel" class="text-xs text-slate-500 mt-0.5">Kosongkan saja jika tidak memfoto label harga di lorong</p>
           </label>
         </div>
+
         <div class="mt-4 flex items-center justify-between flex-wrap gap-3">
-          <p class="text-xs text-slate-500">Privasi Terjamin: Gambar diproses di memori lokal browser dan <strong>tidak pernah</strong> diunggah ke GA4.</p>
+          <p class="text-xs text-slate-500">Privasi Aman: Foto hanya diproses sementara di browser HP Anda dan tidak dikirim ke server.</p>
           <button onclick="runAuditSimulation('upload')" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
-            Proses Rekonsiliasi Foto →
+            Periksa Struk Sekarang →
           </button>
         </div>
       </div>
 
-      <!-- AI Processing Loader -->
+      <!-- Natural Consumer Loader -->
       <div id="aiLoader" class="hidden mt-6 p-6 rounded-2xl bg-slate-900 text-white text-center">
         <div class="inline-block w-6 h-6 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-sm font-semibold mt-2">Multimodal Vision AI sedang mencocokkan entitas label rak & kode singkatan struk...</p>
-        <p class="text-xs text-slate-400 mt-1">Mengekstrak harga satuan, syarat promo KJSM, dan kuantitas scan</p>
+        <p class="text-sm font-semibold mt-2">Sedang mencocokkan harga promo di rak dengan rincian struk kasir...</p>
+        <p class="text-xs text-slate-400 mt-1">Memeriksa potongan diskon, harga satuan, dan jumlah barang yang ter-scan</p>
       </div>
 
       <!-- Audit Output Card -->
       <div id="auditResultBox" class="hidden mt-6 rounded-2xl border border-slate-200 overflow-hidden">
         <div id="auditSummaryBanner" class="p-5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span id="auditBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">2 Anomali Harga Ditemukan</span>
+            <span id="auditBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">2 Selisih Harga Ditemukan</span>
             <h3 id="auditHeadline" class="text-lg font-bold text-slate-900 mt-2">Potensi Kelebihan Bayar: Rp24.200</h3>
           </div>
           <div class="text-right">
-            <div class="text-xs text-slate-500">Total Label Rak vs. Struk Kasir</div>
+            <div class="text-xs text-slate-500">Seharusnya vs. Tercatat di Struk</div>
             <div id="auditTotals" class="text-sm font-bold text-slate-900 mt-0.5">Rp148.500 vs. Rp172.700</div>
           </div>
         </div>
@@ -200,11 +221,11 @@
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="border-b border-slate-200 text-slate-500">
-                <th class="pb-2.5 font-semibold">Item Label Rak</th>
-                <th class="pb-2.5 font-semibold">Kode Struk Kasir</th>
-                <th class="pb-2.5 font-semibold">Harga Rak</th>
-                <th class="pb-2.5 font-semibold">Tercatat Struk</th>
-                <th class="pb-2.5 font-semibold">Status Audit</th>
+                <th class="pb-2.5 font-semibold">Nama Barang</th>
+                <th class="pb-2.5 font-semibold">Singkatan di Struk</th>
+                <th class="pb-2.5 font-semibold">Harga Seharusnya</th>
+                <th class="pb-2.5 font-semibold">Tagihan Kasir</th>
+                <th class="pb-2.5 font-semibold">Hasil Cek</th>
               </tr>
             </thead>
             <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
@@ -213,18 +234,18 @@
       </div>
     </section>
 
-    <!-- Conversion Step: Beta Waitlist Form (Key Event: waitlist_signup) -->
+    <!-- Step 2: Early Access Waitlist (Key Event: waitlist_signup) -->
     <section id="waitlistSection" class="mt-8 bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-sm">
       <div class="max-w-2xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Langkah 2 • Validasi Minat Pasar</span>
-        <h2 class="text-xl sm:text-2xl font-bold mt-1">Dapatkan Akses Awal CartGuard AI (Gratis)</h2>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Daftar Akses Awal (Gratis)</span>
+        <h2 class="text-xl sm:text-2xl font-bold mt-1">Mau Pakai Versi Kamera Langsung Saat Rilis?</h2>
         <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-          Kami sedang membuka akses uji coba terbatas untuk pembeli swalayan di Jabodetabek. Daftarkan kontak Anda untuk mencoba versi kamera <em>real-time</em> saat rilis penuh.
+          Kami sedang menyiapkan versi kamera instan agar Anda bisa langsung jepret struk sebelum meninggalkan kasir. Tinggalkan WhatsApp atau email Anda untuk dapat undangan coba gratis lebih dulu.
         </p>
 
         <form id="waitlistForm" onsubmit="handleWaitlistSubmit(event)" class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Frekuensi Belanja Swalayan</label>
+            <label class="block text-xs text-slate-400 mb-1">Biasanya Belanja ke Swalayan</label>
             <select id="shoppingFreq" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400">
               <option value="1x_bulan">1x Sebulan</option>
               <option value="2_3x_bulan" selected>2–3x Sebulan</option>
@@ -232,39 +253,38 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">WhatsApp atau Email (Disimpan Terpisah)</label>
+            <label class="block text-xs text-slate-400 mb-1">Nomor WhatsApp atau Email</label>
             <input id="userContact" type="text" required placeholder="0812xxx / nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
           </div>
           <div class="flex items-end">
             <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition">
-              Gabung Waitlist Beta
+              Ikut Daftar Tunggu
             </button>
           </div>
         </form>
 
         <div id="waitlistSuccessMsg" class="hidden mt-4 p-4 rounded-xl bg-emerald-950/80 border border-emerald-700 text-xs text-emerald-200 leading-relaxed">
-          <strong>Pendaftaran berhasil dicatat!</strong> Terima kasih telah berpartisipasi dalam validasi produk CartGuard AI. Kontak Anda disimpan secara terpisah dan <strong>tidak dikirim</strong> ke Google Analytics 4.
+          <strong>Terima kasih! Kontak Anda sudah masuk daftar tunggu.</strong> Kami akan mengabari Anda lewat WhatsApp/email begitu versi kamera langsung siap dicoba gratis.
         </div>
       </div>
     </section>
   </main>
 
-  <!-- UU PDP No. 27/2022 & Google Consent Mode v2 Banner -->
+  <!-- UU PDP No. 27/2022 & Google Consent Mode v2 Banner (Natural Consumer Wording) -->
   <div id="consentBanner" class="fixed bottom-4 inset-x-4 z-40 max-w-3xl mx-auto bg-slate-900 text-white p-5 rounded-2xl shadow-2xl border border-slate-700">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Kepatuhan UU PDP No. 27/2022</span>
-          <span class="text-[11px] font-mono text-slate-400">Google Consent Mode v2</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Perlindungan Privasi (UU PDP)</span>
         </div>
-        <h3 class="text-sm font-bold mt-2">Transparansi Pelacakan Analitik Anonim</h3>
+        <h3 class="text-sm font-bold mt-2">Izin Statistik Penggunaan Anonim</h3>
         <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-          Kami menggunakan Google Analytics 4 untuk mengukur efektivitas fitur audit struk dalam riset produk. <strong>Tidak ada foto struk, nama, email, atau nomor WhatsApp (PII)</strong> yang dikirim ke sistem analitik.
+          Kami mencatat statistik kunjungan secara anonim untuk meningkatkan kenyamanan fitur cek struk ini. <strong>Foto struk, nama, email, dan nomor WhatsApp Anda tidak pernah dibagikan</strong> ke pihak analitik.
         </p>
       </div>
       <div class="flex items-center gap-2.5 shrink-0">
         <button onclick="setConsent(false)" class="px-4 py-2.5 rounded-xl border border-slate-600 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
-          Tolak Pelacakan
+          Tolak
         </button>
         <button onclick="setConsent(true)" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition">
           Setuju & Lanjutkan
@@ -273,18 +293,17 @@
     </div>
   </div>
 
-  <!-- GA4 & Experiment Lab Modal (For Academic Verification & Phase 3 A/B Testing) -->
+  <!-- Hidden Researcher Lab Modal (Accessible ONLY via ?lab=1) -->
   <div id="labModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">GA4 & Experiment Lab (Fase 2 & 3)</h3>
-          <p class="text-xs text-slate-500">Measurement ID Terkunci Permanen: <strong class="text-emerald-700 font-mono">G-PP6D5S7QB1</strong></p>
+          <h3 class="text-lg font-bold text-slate-900">Mode Peneliti: GA4 & Experiment Lab</h3>
+          <p class="text-xs text-slate-500">Measurement ID Terkunci: <strong class="text-emerald-700 font-mono">G-PP6D5S7QB1</strong> (Tersembunyi dari Publik)</p>
         </div>
         <button onclick="toggleLabModal(false)" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
       </div>
 
-      <!-- Consent Status & A/B Variant Switcher -->
       <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
           <div class="text-xs font-bold text-slate-700">Status Consent Mode v2</div>
@@ -295,7 +314,7 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-          <div class="text-xs font-bold text-slate-700">Variabel Eksperimen A/B (Fase 3)</div>
+          <div class="text-xs font-bold text-slate-700">Simulasi Varian A/B (Bisa juga via ?v=A atau ?v=B)</div>
           <div class="mt-2 flex gap-2">
             <button id="btnVarA" onclick="setAbVariant('A')" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Variant A (Loss)</button>
             <button id="btnVarB" onclick="setAbVariant('B')" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Variant B (Speed)</button>
@@ -303,14 +322,13 @@
         </div>
       </div>
 
-      <!-- Live Event Stream Debugger -->
       <div class="mt-5">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold text-slate-700">Live GA4 Event Stream (Bebas PII)</span>
-          <span class="text-[11px] text-slate-400">Terkirim ke G-PP6D5S7QB1 saat status 'granted'</span>
+          <span class="text-[11px] text-slate-400">Aktif saat status 'granted'</span>
         </div>
         <div id="eventLogContainer" class="bg-slate-900 text-emerald-300 font-mono text-[11px] p-4 rounded-2xl h-48 overflow-y-auto space-y-2">
-          <div class="text-slate-400">// Menunggu persetujuan UU PDP (Setuju & Lanjutkan)...</div>
+          <div class="text-slate-400">// Menunggu persetujuan privasi (Setuju & Lanjutkan)...</div>
         </div>
       </div>
     </div>
@@ -320,6 +338,19 @@
     let consentGranted = false;
     let currentVariant = 'A';
     let eventCount = 0;
+
+    // Cek parameter URL untuk Mode Peneliti (?lab=1) dan Varian Eksperimen (?v=A atau ?v=B)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('lab') === '1') {
+      const adminEl = document.getElementById('adminControls');
+      adminEl.classList.remove('hidden');
+      adminEl.classList.add('flex');
+    }
+
+    const requestedVariant = (urlParams.get('v') || '').toUpperCase();
+    if (requestedVariant === 'B') {
+      setAbVariant('B');
+    }
 
     // Cek apakah pengunjung sudah pernah memberi izin di sesi sebelumnya
     if (localStorage.getItem('cg_consent') === 'granted') {
@@ -362,7 +393,8 @@
       if (consentGranted) {
         gtag('event', eventName, payload);
         eventCount++;
-        document.getElementById('eventCounterBadge').textContent = eventCount;
+        const badge = document.getElementById('eventCounterBadge');
+        if (badge) badge.textContent = eventCount;
         logToDebugger(eventName, payload);
       } else {
         logToDebugger(`BLOCKED (${eventName})`, { reason: 'Menunggu consent UU PDP' });
@@ -371,6 +403,7 @@
 
     function logToDebugger(name, data) {
       const container = document.getElementById('eventLogContainer');
+      if (!container) return;
       const time = new Date().toLocaleTimeString('id-ID');
       const entry = document.createElement('div');
       entry.className = 'border-b border-slate-800 pb-1.5';
@@ -393,12 +426,24 @@
 
     function handleFileSelect(input, labelId) {
       if (input.files && input.files[0]) {
-        document.getElementById(labelId).textContent = `✓ Terpilih: ${input.files[0].name} (Lokal)`;
+        document.getElementById(labelId).textContent = `✓ Foto siap: ${input.files[0].name}`;
       }
     }
 
     function runAuditSimulation(type) {
-      const inputMode = type === 'upload' ? 'camera_upload' : 'preset_sample';
+      if (type === 'upload') {
+        const strukFile = document.getElementById('strukInput').files[0];
+        if (!strukFile) {
+          alert('Silakan pilih foto struk kasir terlebih dahulu pada kotak nomor 1.');
+          return;
+        }
+      }
+
+      const hasOptionalTag = type === 'upload' && document.getElementById('rakInput').files.length > 0;
+      const inputMode = type === 'upload'
+        ? (hasOptionalTag ? 'receipt_plus_tag' : 'receipt_only')
+        : 'preset_sample';
+
       trackEvent('scan_demo_start', { input_mode: inputMode, scenario: type });
 
       document.getElementById('auditResultBox').classList.add('hidden');
@@ -418,9 +463,9 @@
         if (isMismatch) {
           banner.className = 'p-5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-4';
           badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900';
-          badge.textContent = '2 Anomali Harga Ditemukan';
+          badge.textContent = '2 Selisih Harga Ditemukan';
           headline.textContent = 'Potensi Kelebihan Bayar: Rp24.200';
-          totals.textContent = 'Rp148.500 (Rak) vs. Rp172.700 (Struk)';
+          totals.textContent = 'Rp148.500 (Seharusnya) vs. Rp172.700 (Struk)';
 
           tbody.innerHTML = `
             <tr class="bg-amber-50/50">
@@ -428,36 +473,36 @@
               <td class="py-3 font-mono text-slate-600">MYK GRG PCH 2L</td>
               <td class="py-3 font-semibold text-emerald-700">Rp34.900</td>
               <td class="py-3 font-semibold text-rose-600">Rp47.100</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Promo Gagal (+Rp12.200)</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Promo Nggak Potong (+Rp12.200)</span></td>
             </tr>
             <tr class="bg-amber-50/50">
               <td class="py-3 font-medium text-slate-900">Merica Bubuk Botol 45g</td>
               <td class="py-3 font-mono text-slate-600">MRC BUBUK BTL 45G</td>
               <td class="py-3 font-semibold text-emerald-700">Rp24.000</td>
               <td class="py-3 font-semibold text-rose-600">Rp36.000</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Selisih Rak (+Rp12.000)</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Beda Harga Rak (+Rp12.000)</span></td>
             </tr>
             <tr>
               <td class="py-3 font-medium text-slate-900">Beras Premium 5kg</td>
               <td class="py-3 font-mono text-slate-600">BRS PREM 5KG</td>
               <td class="py-3 text-slate-700">Rp74.500</td>
               <td class="py-3 text-slate-700">Rp74.500</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sesuai</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sudah Pas</span></td>
             </tr>
             <tr>
               <td class="py-3 font-medium text-slate-900">Susu UHT Full Cream 1L</td>
               <td class="py-3 font-mono text-slate-600">SS UHT FC 1000ML</td>
               <td class="py-3 text-slate-700">Rp15.100</td>
               <td class="py-3 text-slate-700">Rp15.100</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sesuai</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sudah Pas</span></td>
             </tr>
           `;
         } else {
           banner.className = 'p-5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-4';
           badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
           badge.textContent = '100% Akurat • Tidak Ada Selisih';
-          headline.textContent = 'Struk Kasir Sesuai dengan Label Rak';
-          totals.textContent = 'Rp96.400 (Rak) vs. Rp96.400 (Struk)';
+          headline.textContent = 'Semua Hitungan Struk Sudah Sesuai';
+          totals.textContent = 'Rp96.400 (Seharusnya) vs. Rp96.400 (Struk)';
 
           tbody.innerHTML = `
             <tr>
@@ -465,28 +510,28 @@
               <td class="py-3 font-mono text-slate-600">TLR AYM NGR 10S</td>
               <td class="py-3 text-slate-700">Rp28.500</td>
               <td class="py-3 text-slate-700">Rp28.500</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sesuai</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sudah Pas</span></td>
             </tr>
             <tr>
               <td class="py-3 font-medium text-slate-900">Kecap Manis Refill 550ml</td>
               <td class="py-3 font-mono text-slate-600">KCP MNS RFL 550</td>
               <td class="py-3 text-slate-700">Rp21.900</td>
               <td class="py-3 text-slate-700">Rp21.900</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sesuai</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sudah Pas</span></td>
             </tr>
             <tr>
               <td class="py-3 font-medium text-slate-900">Sabun Cuci Piring 750ml</td>
               <td class="py-3 font-mono text-slate-600">SBN CC PRG 750ML</td>
               <td class="py-3 text-slate-700">Rp14.500</td>
               <td class="py-3 text-slate-700">Rp14.500</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sesuai</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sudah Pas</span></td>
             </tr>
             <tr>
               <td class="py-3 font-medium text-slate-900">Gula Pasir Putih 1kg</td>
               <td class="py-3 font-mono text-slate-600">GL PSR PTH 1KG</td>
               <td class="py-3 text-slate-700">Rp31.500</td>
               <td class="py-3 text-slate-700">Rp31.500</td>
-              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sesuai</span></td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Sudah Pas</span></td>
             </tr>
           `;
         }
@@ -501,7 +546,7 @@
     function handleWaitlistSubmit(e) {
       e.preventDefault();
       const freq = document.getElementById('shoppingFreq').value;
-      // PII (userContact) sengaja tidak dibaca atau dikirim ke GA4 demi kepatuhan UU PDP
+      // PII (userContact) tidak dibaca atau dikirim ke GA4 demi kepatuhan UU PDP
       document.getElementById('userContact').value = '';
       document.getElementById('waitlistSuccessMsg').classList.remove('hidden');
 
@@ -519,16 +564,20 @@
 
       if (variant === 'A') {
         title.textContent = 'Cegah Rugi Selisih Harga & Salah Scan di Kasir Swalayan';
-        subtitle.textContent = '54% pembeli mengalami selisih harga rak vs. struk hingga Rp30.000+. Foto label rak & struk kasir untuk audit otomatis dalam 3 detik.';
+        subtitle.textContent = 'Banyak pembeli baru sadar di rumah kalau harga promo di rak nggak terpotong di kasir atau barang ke-scan dua kali. Cek akurasi struk belanjaan Anda dalam 3 detik langsung dari browser.';
         cta.textContent = 'Cek Selisih Harga Sekarang →';
-        document.getElementById('btnVarA').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-900 text-white';
-        document.getElementById('btnVarB').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700';
+        if (document.getElementById('btnVarA')) {
+          document.getElementById('btnVarA').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-900 text-white';
+          document.getElementById('btnVarB').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700';
+        }
       } else {
-        title.textContent = 'Audit Akurasi Struk Belanja Anda dalam 3 Detik Tanpa Antre Lama';
-        subtitle.textContent = 'Belanja tenang tanpa cemas hitungan meleset di kasir. Cocokkan harga promo rak dan struk otomatis langsung dari browser.';
-        cta.textContent = 'Mulai Audit 3 Detik →';
-        document.getElementById('btnVarB').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-900 text-white';
-        document.getElementById('btnVarA').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700';
+        title.textContent = 'Cek Akurasi Struk Belanja Anda dalam 3 Detik Tanpa Antre Lama';
+        subtitle.textContent = 'Belanja tenang tanpa cemas hitungan meleset di kasir. Cocokkan harga promo rak dan rincian struk otomatis langsung dari browser HP Anda.';
+        cta.textContent = 'Mulai Cek 3 Detik →';
+        if (document.getElementById('btnVarB')) {
+          document.getElementById('btnVarB').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-900 text-white';
+          document.getElementById('btnVarA').className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700';
+        }
       }
       logToDebugger('AB_VARIANT_CHANGED', { active_variant: variant });
     }
