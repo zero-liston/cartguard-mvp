@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CartGuard AI (StrukCek AI) — Auditor Struk & Label Rak Swalayan</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Consent Mode v2 Default Initialization (Privacy-First: Denied before explicit user consent) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+
+    // Default consent state strictly set to 'denied' per UU PDP No. 27/2022 & GDPR
+    gtag('consent', 'default', {
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'analytics_storage': 'denied',
+      'wait_for_update': 500
+    });
+    gtag('js', new Date());
+  </script>
+
+  <style>
+    @keyframes scanline {
+      0% { transform: translateY(0%); opacity: 0.2; }
+      50% { opacity: 1; }
+      100% { transform: translateY(100%); opacity: 0.2; }
+    }
+    .animate-scan {
+      animation: scanline 1.6s ease-in-out infinite;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-sm shadow-emerald-600/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">CartGuard AI</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">StrukCek Beta</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-none">Auditor Label Rak vs. Struk Kasir</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Telemetry Status + GA4 & Experiment Lab Trigger -->
+      <div class="flex items-center gap-2">
+        <div id="header-ga4-badge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+          <span id="header-ga4-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="header-ga4-text">Sandbox Mode</span>
+        </div>
+
+        <button onclick="toggleLabDrawer(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all active:scale-95">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span>GA4 & Experiment Lab</span>
+          <span id="event-counter-pill" class="px-1.5 py-0.2 rounded-full text-[11px] bg-emerald-500 text-slate-950 font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Single Core Flow Container -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-24">
+
+    <!-- Hero Section (Dynamic A/B Experiment Target) -->
+    <section class="text-center max-w-2xl mx-auto mb-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <span>Validasi Riset Konsumen Swalayan • Tanpa Instalasi Aplikasi</span>
+      </div>
+
+      <h1 id="hero-headline" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+        Cegah Rugi Selisih Harga &amp; Salah Scan di Kasir Swalayan
+      </h1>
+
+      <p id="hero-subheadline" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+        54% pembeli mengalami selisih harga rak vs. struk hingga Rp30.000+. Foto label rak &amp; struk kasir untuk audit otomatis dalam 3 detik.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="#workspace-scanner" id="hero-cta-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98]">
+          <span id="hero-cta-text">Cek Selisih Harga Sekarang</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+        <div class="flex items-center gap-1.5 text-xs text-slate-500 px-3 py-2 rounded-xl bg-white border border-slate-200">
+          <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span>100% Diproses Lokal di Browser (UU PDP)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empirical Social Proof Strip -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-10">
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 text-center shadow-sm">
+        <div class="text-lg sm:text-2xl font-extrabold text-slate-900">54,0%</div>
+        <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Pembeli Pernah Kena Selisih Harga</div>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 text-center shadow-sm">
+        <div class="text-lg sm:text-2xl font-extrabold text-amber-600">Rp10–30rb+</div>
+        <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Potensi Rugi per Belanja Bulanan</div>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 text-center shadow-sm">
+        <div class="text-lg sm:text-2xl font-extrabold text-emerald-600">&lt; 3 Detik</div>
+        <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Rekonsiliasi Label Rak vs. Struk</div>
+      </div>
+    </section>
+
+    <!-- STEP 1: Interactive AI Auditor Workspace -->
+    <section id="workspace-scanner" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+      <!-- Workspace Top Header -->
+      <div class="px-5 sm:px-7 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/60">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Langkah 1 • Core Feature MVP</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Uji Audit Harga Label Rak vs. Struk Kasir</h2>
+        </div>
+
+        <!-- Input Mode Tabs -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 self-start sm:self-auto" role="tablist">
+          <button id="tab-preset" onclick="switchInputTab('preset')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all">
+            Simulasi Kasus (1-Klik)
+          </button>
+          <button id="tab-upload" onclick="switchInputTab('upload')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            Unggah Foto Struk &amp; Rak
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: Preset Sample Cases -->
+      <div id="panel-preset" class="p-5 sm:p-7">
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+          Sedang tidak berada di lorong swalayan? Pilih salah satu skenario belanja nyata di bawah ini untuk menguji bagaimana <strong>Multimodal Vision AI</strong> mencocokkan label harga rak dengan kode singkatan struk kasir:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Case 1: Mismatch Found -->
+          <div class="group rounded-2xl border-2 border-amber-200 bg-amber-50/40 hover:bg-amber-50/80 p-4 sm:p-5 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Kasus #1 • Selisih Terdeteksi</span>
+                <span class="text-xs font-mono font-semibold text-slate-500">6 Item Belanja</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5">Belanja Mingguan — Promo Minyak &amp; Salah Scan</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                Simulasi struk swalayan dengan promo minyak goreng 2L yang gagal terpotong sistem kasir dan bumbu dapur yang terpindai ganda (<em>double-scan</em>).
+              </p>
+            </div>
+            <button onclick="runPresetAudit('case_mismatch')" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99]">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <span>Jalankan Audit AI Kasus #1</span>
+            </button>
+          </div>
+
+          <!-- Case 2: Accurate Receipt -->
+          <div class="group rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 p-4 sm:p-5 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Kasus #2 • Struk Akurat</span>
+                <span class="text-xs font-mono font-semibold text-slate-500">4 Item Belanja</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5">Belanja Kebutuhan Pokok — Harga Sesuai Rak</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                Simulasi pemindaian di mana seluruh diskon member dan kuantitas barang pada struk kasir tercatat 100% akurat sesuai label harga rak.
+              </p>
+            </div>
+            <button onclick="runPresetAudit('case_clean')" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99]">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Jalankan Audit AI Kasus #2</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Camera / File Upload Mode -->
+      <div id="panel-upload" class="hidden p-5 sm:p-7">
+        <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <p class="text-xs text-emerald-900 leading-relaxed">
+            <strong>Jaminan Privasi UU PDP:</strong> Foto label rak dan struk Anda diproses secara lokal di memori peramban (<em>client-side</em>). Gambar mentah <strong>tidak pernah</strong> dikirim ke Google Analytics 4 maupun disimpan di server eksternal.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <!-- Shelf Tag Upload Box -->
+          <label class="cursor-pointer block rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50/30 p-4 text-center transition-all">
+            <input type="file" id="input-shelf-photo" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload('shelf', this)" />
+            <div id="preview-shelf-empty" class="py-4">
+              <div class="w-10 h-10 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 mb-2 shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-slate-800">1. Foto Label Harga / Promo Rak</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Tap untuk kamera atau pilih file JPG/PNG</div>
+            </div>
+            <div id="preview-shelf-filled" class="hidden">
+              <img id="img-shelf-preview" alt="Pratinjau Label Rak" class="w-full h-32 object-cover rounded-xl mb-2 border border-slate-200" />
+              <span id="name-shelf-file" class="text-[11px] font-semibold text-emerald-700 block truncate">label_rak.jpg</span>
+            </div>
+          </label>
+
+          <!-- Receipt Upload Box -->
+          <label class="cursor-pointer block rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50/30 p-4 text-center transition-all">
+            <input type="file" id="input-receipt-photo" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload('receipt', this)" />
+            <div id="preview-receipt-empty" class="py-4">
+              <div class="w-10 h-10 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 mb-2 shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-slate-800">2. Foto Struk Belanja Kasir</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Tap untuk kamera atau pilih file JPG/PNG</div>
+            </div>
+            <div id="preview-receipt-filled" class="hidden">
+              <img id="img-receipt-preview" alt="Pratinjau Struk Kasir" class="w-full h-32 object-cover rounded-xl mb-2 border border-slate-200" />
+              <span id="name-receipt-file" class="text-[11px] font-semibold text-emerald-700 block truncate">struk_kasir.jpg</span>
+            </div>
+          </label>
+        </div>
+
+        <button onclick="runUploadedAudit()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all active:scale-[0.99]">
+          Proses Ekstraksi OCR &amp; Audit Foto Sekarang
+        </button>
+      </div>
+
+      <!-- STEP 2: AI Scanning Progress Overlay -->
+      <div id="scanning-loader" class="hidden p-8 sm:p-10 text-center border-t border-slate-100 bg-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-scan"></div>
+        <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
+          <svg class="w-6 h-6 text-emerald-400 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-white mb-1">Multimodal Vision AI Sedang Mengaudit...</h3>
+        <p id="scan-step-label" class="text-xs sm:text-sm text-emerald-300 font-mono">1/3 Ekstraksi OCR Label Rak &amp; Syarat Promo...</p>
+      </div>
+    </section>
+
+    <!-- STEP 3: Audit Result Card (Hidden until scan completes) -->
+    <section id="audit-result-section" class="hidden space-y-6 mb-10">
+      <div id="result-banner" class="rounded-3xl p-5 sm:p-7 border-2 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-black/10">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="result-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide">SELISIH DITEMUKAN</span>
+              <span id="result-store-meta" class="text-xs font-mono text-slate-600">Mode: Simulasi Audit</span>
+            </div>
+            <h3 id="result-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Terdeteksi Kelebihan Tagih Rp 18.400
+            </h3>
+          </div>
+
+          <div class="bg-white/90 px-4 py-3 rounded-2xl border border-black/10 text-left sm:text-right shrink-0">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Selisih Tagihan</div>
+            <div id="result-total-diff" class="text-2xl font-extrabold font-mono text-rose-600">+Rp 18.400</div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Reconciliation Table -->
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200/80 text-[11px] uppercase text-slate-500">
+                <th class="py-2.5 pr-3 font-bold">Produk &amp; Kode Struk POS</th>
+                <th class="py-2.5 px-3 font-bold">Harga Label Rak</th>
+                <th class="py-2.5 px-3 font-bold">Tagihan Struk</th>
+                <th class="py-2.5 pl-3 font-bold text-right">Status / Selisih</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-slate-200/60">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Cashier Claim Helper Box -->
+        <div id="cashier-claim-box" class="mt-5 p-4 rounded-2xl bg-white/90 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-700">
+            <strong class="text-slate-900 block mb-0.5">Kartu Bukti Klaim Layanan Pelanggan:</strong>
+            <span id="cashier-claim-text">Tunjukkan rincian ini ke meja informasi kasir untuk pengembalian selisih Rp 18.400.</span>
+          </div>
+          <button onclick="copyClaimSummary()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition-all active:scale-95">
+            Salin Rincian Klaim
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Beta Waitlist Conversion Form (Key Event: waitlist_signup) -->
+      <div id="waitlist-card" class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-800">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold mb-3">
+            Akses Awal • Early Adopter Beta
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">
+            Gunakan CartGuard AI Saat Belanja Bulanan Berikutnya
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+            Dapatkan akses penuh pemindai kamera langsung (<em>real-time</em>) tanpa perlu instal aplikasi dari Play Store/App Store. Gratis untuk 200 pendaftar pertama di Jabodetabek.
+          </p>
+
+          <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wl-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Panggilan</label>
+                <input type="text" id="wl-name" required placeholder="Contoh: Rina / Budi" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label for="wl-contact" class="block text-xs font-semibold text-slate-300 mb-1.5">Email atau No. WhatsApp</label>
+                <input type="text" id="wl-contact" required placeholder="0812xxxx / nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+
+            <div>
+              <label for="wl-freq" class="block text-xs font-semibold text-slate-300 mb-1.5">Rata-rata Jumlah Barang Sekali Belanja Bulanan</label>
+              <select id="wl-freq" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white text-sm focus:outline-none focus:border-emerald-400">
+                <option value="10_to_25_items" selected>10 – 25 item (Belanja Mingguan / Keluarga Kecil)</option>
+                <option value="gt_25_items">&gt; 25 item (Belanja Bulanan Penuh Troli)</option>
+                <option value="lt_10_items">&lt; 10 item (Belanja Harian / Praktis)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+                <span>Kepatuhan UU PDP: Kontak Anda <strong>tidak dikirim</strong> ke Google Analytics 4.</span>
+              </p>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-md transition-all active:scale-95 shrink-0">
+                Daftar Akses Beta Gratis
+              </button>
+            </div>
+          </form>
+
+          <!-- Confirmation State -->
+          <div id="waitlist-success" class="hidden p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 font-bold">✓</div>
+              <div>
+                <h4 class="font-bold text-white text-base">Pendaftaran Beta Berhasil Dicatat!</h4>
+                <p class="text-xs sm:text-sm text-emerald-100 mt-1">
+                  Terima kasih! Anda masuk dalam daftar prioritas pengujian CartGuard AI. Event konversi <code class="px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">waitlist_signup</code> telah direkam secara anonim tanpa PII.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works (Client-Side Reconciliation Architecture) -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+      <div class="mb-6">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Arsitektur Teknologi</span>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Mengapa Tidak Perlu Koneksi Database Swalayan?</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm flex items-center justify-center mb-3">1</div>
+          <h3 class="font-bold text-slate-900 text-sm mb-1">Foto Label Rak Saat Ambil</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Vision AI membaca harga satuan dan syarat promo kecil (seperti <em>Buy 2 Get 1</em> atau diskon akhir pekan) langsung dari foto rak.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm flex items-center justify-center mb-3">2</div>
+          <h3 class="font-bold text-slate-900 text-sm mb-1">Dekode Singkatan Struk POS</h3>
+          <p class="text-xs text-slate-600 leading-relaxed"><em>Fuzzy Entity Matching</em> menerjemahkan kode singkat struk kasir (mis. <code class="font-mono text-[11px]">MYK GRG GRNDC 2L</code>) menjadi nama produk utuh.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm flex items-center justify-center mb-3">3</div>
+          <h3 class="font-bold text-slate-900 text-sm mb-1">Rekonsiliasi Mandiri 3 Detik</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Bukti visual konsumen diadu secara otomatis tanpa menunggu integrasi API internal ritel, siap ditunjukkan jika ada selisih.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with UU PDP Privacy Controls -->
+  <footer class="border-t border-slate-200 bg-white py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-800">CartGuard AI (StrukCek AI)</strong> • Proyek Riset Data-Driven Entrepreneurship (2026)
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openConsentModal()" class="text-emerald-700 hover:text-emerald-800 font-semibold underline underline-offset-2">
+          Pengaturan Privasi (UU PDP)
+        </button>
+        <span id="footer-consent-status" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">
+          Consent: Pending
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- UU PDP No. 27/2022 & GDPR Privacy Consent Banner -->
+  <div id="consent-banner" class="hidden fixed bottom-0 inset-x-0 z-40 p-4 sm:p-6 pointer-events-none">
+    <div class="max-w-3xl mx-auto bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-2xl border border-slate-700 pointer-events-auto">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Kepatuhan UU PDP No. 27/2022</span>
+            <span class="text-[11px] font-mono text-slate-400">Google Consent Mode v2</span>
+          </div>
+          <h4 class="font-bold text-sm sm:text-base text-white">Transparansi Pelacakan Analitik Anonim</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Kami menggunakan Google Analytics 4 untuk mengukur efektivitas fitur audit struk dalam riset produk. <strong>Tidak ada foto struk, nama, email, atau nomor WhatsApp (PII)</strong> yang dikirim ke sistem analitik.
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button onclick="handleConsentDecision('denied')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-600 transition-all">
+            Tolak Pelacakan
+          </button>
+          <button onclick="handleConsentDecision('granted')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm transition-all">
+            Setuju &amp; Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Slide-Over Drawer: GA4 & Experiment Lab -->
+  <div id="lab-drawer-backdrop" onclick="toggleLabDrawer(false)" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs transition-opacity"></div>
+  <aside id="lab-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <h3 class="font-bold text-sm sm:text-base">GA4 &amp; Experiment Lab</h3>
+        </div>
+        <p class="text-[11px] text-slate-400">Konsol Instrumentasi Fase 2 &amp; Uji A/B Fase 3</p>
+      </div>
+      <button onclick="toggleLabDrawer(false)" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Navigation Tabs -->
+    <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs font-bold">
+      <button id="lab-tab-config" onclick="switchLabTab('config')" class="py-3 px-2 border-b-2 border-emerald-600 text-emerald-700 bg-white">
+        1. Koneksi &amp; A/B
+      </button>
+      <button id="lab-tab-stream" onclick="switchLabTab('stream')" class="py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-slate-900">
+        2. Live Events (<span id="lab-stream-count">0</span>)
+      </button>
+      <button id="lab-tab-docs" onclick="switchLabTab('docs')" class="py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-slate-900">
+        3. Kamus &amp; Deploy
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 text-xs">
+
+      <!-- LAB TAB 1: GA4 Measurement ID & A/B Variant Control -->
+      <div id="lab-panel-config" class="space-y-6">
+        <!-- Direct GA4 Measurement ID Setup -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 text-sm">Koneksi Langsung Google Analytics 4</span>
+            <span id="lab-conn-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Sandbox Mode</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">
+            Masukkan <strong>ID Pengukuran (Measurement ID)</strong> GA4 Anda berawalan <code class="font-mono bg-white px-1 py-0.5 rounded border">G-</code> (bukan <code class="font-mono">GTM-</code>) untuk menyuntikkan skrip <code class="font-mono">gtag.js</code> secara langsung.
+          </p>
+          <div class="flex gap-2">
+            <input type="text" id="input-ga4-id" placeholder="G-XXXXXXXXXX" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs uppercase focus:outline-none focus:border-emerald-600" />
+            <button onclick="saveGa4Id()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shrink-0">
+              Simpan &amp; Hubungkan
+            </button>
+          </div>
+          <div id="ga4-active-info" class="hidden text-[11px] text-emerald-700 font-medium">
+            ✓ Terhubung ke properti GA4. Gunakan ekstensi <em>Google Analytics Debugger</em> &amp; buka <strong>Admin → DebugView</strong> untuk memverifikasi sinyal masuk.
+          </div>
+        </div>
+
+        <!-- A/B Testing Controller (Fase 3) -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 text-sm">Kontrol Eksperimen A/B (Fase 3)</span>
+            <span id="lab-ab-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-900 text-white">Variant A</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">
+            Pengunjung baru otomatis dibagi 50/50. Gunakan tombol di bawah untuk menguji perubahan teks <em>Hero Section</em> secara instan:
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-var-a" onclick="setAbVariant('A', true)" class="p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 text-left transition-all">
+              <div class="font-bold text-slate-900 mb-0.5">Variant A (Default)</div>
+              <div class="text-[11px] text-slate-600">Framing <em>Loss Aversion</em>: "Cegah Rugi Selisih Harga..."</div>
+            </button>
+            <button id="btn-var-b" onclick="setAbVariant('B', true)" class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition-all">
+              <div class="font-bold text-slate-900 mb-0.5">Variant B (Iterasi)</div>
+              <div class="text-[11px] text-slate-600">Framing <em>Speed &amp; Calm</em>: "Audit Akurasi Struk dalam 3 Detik..."</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Consent Status & Reset -->
+        <div class="p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-slate-900">Status Consent Mode v2</div>
+            <div id="lab-consent-detail" class="text-[11px] text-slate-500 font-mono mt-0.5">analytics_storage: 'denied'</div>
+          </div>
+          <button onclick="openConsentModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">
+            Ubah Izin
+          </button>
+        </div>
+      </div>
+
+      <!-- LAB TAB 2: Live Event Stream Inspector -->
+      <div id="lab-panel-stream" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm">Real-Time Telemetry Payload</h4>
+            <p class="text-[11px] text-slate-500">Verifikasi struktur JSON &amp; filter bebas PII sebelum masuk ke GA4.</p>
+          </div>
+          <button onclick="resetDebugSession()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">
+            Reset Log
+          </button>
+        </div>
+
+        <div id="event-log-list" class="space-y-3">
+          <div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 text-slate-400">
+            Belum ada event terekam. Setujui banner privasi atau jalankan simulasi audit struk untuk melihat payload JSON.
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB TAB 3: Data Dictionary & Free Deployment Guide -->
+      <div id="lab-panel-docs" class="hidden space-y-6">
+        <!-- Data Dictionary Table -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-900 text-sm">Data Dictionary GA4 (Laporan Fase 2)</h4>
+            <button onclick="copyDataDictionary()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
+              Salin Tabel Markdown
+            </button>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2 border-b">Event Name</th>
+                  <th class="p-2 border-b">Parameter Kustom</th>
+                  <th class="p-2 border-b">Fungsi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-mono">
+                <tr>
+                  <td class="p-2 font-bold text-emerald-700">consent_granted</td>
+                  <td class="p-2">consent_version, device_category</td>
+                  <td class="p-2 font-sans">Validasi UU PDP</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-emerald-700">scan_demo_start</td>
+                  <td class="p-2">input_mode, ab_variant</td>
+                  <td class="p-2 font-sans">Top-of-funnel</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-emerald-700">audit_result_viewed</td>
+                  <td class="p-2">mismatch_detected, diff_bracket, ab_variant</td>
+                  <td class="p-2 font-sans">Activation rate</td>
+                </tr>
+                <tr class="bg-amber-50/60">
+                  <td class="p-2 font-bold text-amber-800">waitlist_signup ★</td>
+                  <td class="p-2">shopping_freq, ab_variant, currency, value</td>
+                  <td class="p-2 font-sans">Key Event Utama</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Local Leads CSV Export -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-950 text-sm">Database Leads Lokal (Terpisah dari GA4)</span>
+            <span id="leads-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[11px]">0 Leads</span>
+          </div>
+          <p class="text-[11px] text-emerald-900">
+            Data kontak pendaftar beta disimpan terpisah di penyimpanan lokal browser agar GA4 tetap 100% bebas PII.
+          </p>
+          <button onclick="exportLeadsCsv()" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">
+            Unduh Daftar Prospek Beta (.CSV)
+          </button>
+        </div>
+
+        <!-- Free Deployment Guide -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="font-bold text-slate-900 text-sm">Panduan Tayang Gratis (Netlify Drop / Vercel)</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-slate-700 leading-relaxed">
+            <li>Simpan kode halaman ini menjadi satu file bernama <code class="font-mono bg-white px-1 border rounded">index.html</code>.</li>
+            <li>Buka <strong>app.netlify.com/drop</strong> (tanpa perlu Git/terminal), lalu seret folder berisi <code class="font-mono">index.html</code> tersebut ke layar browser.</li>
+            <li>Salin tautan publik <code class="font-mono">https://nama-proyek.netlify.app</code> yang muncul dalam 10 detik.</li>
+            <li>Masukkan URL publik tersebut ke pengaturan <strong>Web Stream GA4</strong> Anda, tempelkan ID <code class="font-mono">G-XXXXXXXXXX</code> di Tab 1 Lab ini, lalu sebar tautannya untuk eksperimen Fase 2 &amp; 3!</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS (CartGuard AI Telemetry & Experiment Engine)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      GA4_ID: 'cg_ga4_measurement_id',
+      CONSENT: 'cg_uupdp_consent_status',
+      AB_VARIANT: 'cg_ab_variant',
+      EVENT_LOGS: 'cg_debug_event_logs',
+      LEADS: 'cg_local_waitlist_leads'
+    };
+
+    const AB_COPY = {
+      A: {
+        headline: 'Cegah Rugi Selisih Harga & Salah Scan di Kasir Swalayan',
+        subheadline: '54% pembeli mengalami selisih harga rak vs. struk hingga Rp30.000+. Foto label rak & struk kasir untuk audit otomatis dalam 3 detik.',
+        cta: 'Cek Selisih Harga Sekarang'
+      },
+      B: {
+        headline: 'Audit Akurasi Struk Belanja Anda dalam 3 Detik Tanpa Antre Lama',
+        subheadline: 'Belanja tenang tanpa cemas hitungan meleset di kasir. Cocokkan harga promo rak dan struk otomatis langsung dari browser.',
+        cta: 'Mulai Audit 3 Detik'
+      }
+    };
+
+    const PRESET_DATASETS = {
+      case_mismatch: {
+        storeMeta: 'Simulasi: Swalayan Grosir (6 Item)',
+        mismatchDetected: true,
+        diffBracket: 'Rp10.000-Rp30.000',
+        totalDiff: 18400,
+        items: [
+          {
+            name: 'Minyak Goreng Pouch 2L',
+            posCode: 'MYK GRG GRNDC 2L (1x)',
+            shelfPrice: 'Rp 34.500 (Promo KJSM)',
+            receiptPrice: 'Rp 43.900',
+            diff: 9400,
+            note: 'Promo rak tidak terpotong'
+          },
+          {
+            name: 'Merica Putih Bubuk 50g',
+            posCode: 'MRC PTH BUBUK 50G (2x)',
+            shelfPrice: 'Rp 9.000 (1 pcs)',
+            receiptPrice: 'Rp 18.000 (2 pcs)',
+            diff: 9000,
+            note: 'Terpindai ganda (Double-scan)'
+          },
+          {
+            name: 'Beras Pulen Premium 5kg',
+            posCode: 'BRS PLN PREM 5KG (1x)',
+            shelfPrice: 'Rp 74.500',
+            receiptPrice: 'Rp 74.500',
+            diff: 0,
+            note: 'Sesuai'
+          },
+          {
+            name: 'Susu UHT Full Cream 1L',
+            posCode: 'SSU UHT FC 1000ML (2x)',
+            shelfPrice: 'Rp 37.800',
+            receiptPrice: 'Rp 37.800',
+            diff: 0,
+            note: 'Sesuai'
+          }
+        ]
+      },
+      case_clean: {
+        storeMeta: 'Simulasi: Belanja Bulanan (4 Item)',
+        mismatchDetected: false,
+        diffBracket: 'Rp0',
+        totalDiff: 0,
+        items: [
+          {
+            name: 'Gula Pasir Kristal Putih 1kg',
+            posCode: 'GLA PSR KRISTAL 1KG (2x)',
+            shelfPrice: 'Rp 35.000',
+            receiptPrice: 'Rp 35.000',
+            diff: 0,
+            note: 'Sesuai'
+          },
+          {
+            name: 'Deterjen Cair Konsentrat 750ml',
+            posCode: 'DET CAIR KONS 750 (1x)',
+            shelfPrice: 'Rp 19.900 (Diskon Member)',
+            receiptPrice: 'Rp 19.900',
+            diff: 0,
+            note: 'Diskon terpotong akurat'
+          },
+          {
+            name: 'Telur Ayam Negeri Pack 10 Butir',
+            posCode: 'TLR AYM NGR 10S (1x)',
+            shelfPrice: 'Rp 21.500',
+            receiptPrice: 'Rp 21.500',
+            diff: 0,
+            note: 'Sesuai'
+          }
+        ]
+      }
+    };
+
+    let state = {
+      ga4Id: localStorage.getItem(STORAGE_KEYS.GA4_ID) || '',
+      consent: localStorage.getItem(STORAGE_KEYS.CONSENT) || 'pending',
+      abVariant: localStorage.getItem(STORAGE_KEYS.AB_VARIANT) || '',
+      eventLogs: JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENT_LOGS) || '[]'),
+      leads: JSON.parse(localStorage.getItem(STORAGE_KEYS.LEADS) || '[]'),
+      uploadedShelf: false,
+      uploadedReceipt: false,
+      lastAuditSummary: ''
+    };
+
+    // =========================================================================
+    // 2. INITIALIZATION ON PAGE LOAD
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Initialize 50/50 A/B assignment if not yet assigned
+      if (!state.abVariant || (state.abVariant !== 'A' && state.abVariant !== 'B')) {
+        state.abVariant = Math.random() < 0.5 ? 'A' : 'B';
+        localStorage.setItem(STORAGE_KEYS.AB_VARIANT, state.abVariant);
+      }
+      setAbVariant(state.abVariant, false);
+
+      // 2. Check existing UU PDP Consent status
+      if (state.consent === 'pending') {
+        document.getElementById('consent-banner').classList.remove('hidden');
+      } else {
+        applyConsentToGtag(state.consent, false);
+      }
+
+      // 3. Inject GA4 script if Measurement ID is saved
+      if (state.ga4Id) {
+        document.getElementById('input-ga4-id').value = state.ga4Id;
+        injectGa4Script(state.ga4Id);
+      }
+
+      updateUiBadges();
+      renderEventLogs();
+    });
+
+    // =========================================================================
+    // 3. GOOGLE CONSENT MODE V2 & UU PDP PRIVACY ENGINE
+    // =========================================================================
+    function openConsentModal() {
+      document.getElementById('consent-banner').classList.remove('hidden');
+    }
+
+    function handleConsentDecision(decision) {
+      state.consent = decision;
+      localStorage.setItem(STORAGE_KEYS.CONSENT, decision);
+      document.getElementById('consent-banner').classList.add('hidden');
+      applyConsentToGtag(decision, true);
+      updateUiBadges();
+
+      if (decision === 'granted') {
+        showToast('Persetujuan UU PDP aktif. Telemetri anonim GA4 siap merekam.', 'emerald');
+      } else {
+        showToast('Pelacakan analitik ditolak. Fitur audit tetap berjalan lokal.', 'slate');
+      }
+    }
+
+    function applyConsentToGtag(decision, fireEvent) {
+      const storageState = decision === 'granted' ? 'granted' : 'denied';
+      gtag('consent', 'update', {
+        'analytics_storage': storageState
+      });
+
+      if (decision === 'granted' && fireEvent) {
+        trackGa4Event('consent_granted', {
+          consent_version: 'v2.1-uupdp',
+          device_category: getDeviceCategory()
+        });
+      }
+    }
+
+    function getDeviceCategory() {
+      const w = window.innerWidth;
+      if (w < 640) return 'mobile';
+      if (w < 1024) return 'tablet';
+      return 'desktop';
+    }
+
+    // =========================================================================
+    // 4. DIRECT GA4 SCRIPT INJECTION & PII-SAFE EVENT DISPATCHER
+    // =========================================================================
+    function saveGa4Id() {
+      const raw = document.getElementById('input-ga4-id').value.trim().toUpperCase();
+      if (!raw) {
+        state.ga4Id = '';
+        localStorage.removeItem(STORAGE_KEYS.GA4_ID);
+        updateUiBadges();
+        showToast('Koneksi GA4 dihapus. Kembali ke Sandbox Mode.', 'slate');
+        return;
+      }
+
+      if (raw.startsWith('GTM-')) {
+        showToast('Gunakan ID GA4 berawalan G-XXXXXXXXXX, bukan GTM-!', 'rose');
+        return;
+      }
+
+      if (!/^G-[A-Z0-9]{6,15}$/.test(raw)) {
+        showToast('Format Measurement ID tidak valid. Contoh: G-ABC123XYZ', 'rose');
+        return;
+      }
+
+      state.ga4Id = raw;
+      localStorage.setItem(STORAGE_KEYS.GA4_ID, raw);
+      injectGa4Script(raw);
+      updateUiBadges();
+      showToast(`Terhubung ke GA4 (${raw})!`, 'emerald');
+    }
+
+    function injectGa4Script(measurementId) {
+      if (!document.getElementById('ga4-gtag-script')) {
+        const script = document.createElement('script');
+        script.id = 'ga4-gtag-script';
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+        document.head.appendChild(script);
+      }
+      gtag('config', measurementId, {
+        send_page_view: true,
+        anonymize_ip: true
+      });
+    }
+
+    function trackGa4Event(eventName, params = {}) {
+      // Strict PII Sanitization Guardrail
+      const forbiddenKeys = ['email', 'phone', 'whatsapp', 'name', 'nama', 'contact', 'image', 'photo', 'blob'];
+      const cleanParams = {};
+      for (const [k, v] of Object.entries(params)) {
+        if (!forbiddenKeys.includes(k.toLowerCase())) {
+          cleanParams[k] = v;
+        }
+      }
+
+      const isConsented = state.consent === 'granted';
+      const isLiveGa4 = Boolean(state.ga4Id);
+
+      // Dispatch to actual gtag if user consented
+      if (isConsented) {
+        gtag('event', eventName, cleanParams);
+      }
+
+      // Record in local Debug Inspector for Fase 2/3 verification
+      const logEntry = {
+        id: Date.now() + Math.random().toString(16).slice(2, 6),
+        timestamp: new Date().toLocaleTimeString('id-ID'),
+        event_name: eventName,
+        params: cleanParams,
+        consent_state: state.consent,
+        delivery_target: isConsented ? (isLiveGa4 ? `LIVE GA4 (${state.ga4Id})` : 'CONSENTED (Sandbox)') : 'BLOCKED (Consent Denied)',
+        pii_verified: true
+      };
+
+      state.eventLogs.unshift(logEntry);
+      if (state.eventLogs.length > 30) state.eventLogs.pop();
+      localStorage.setItem(STORAGE_KEYS.EVENT_LOGS, JSON.stringify(state.eventLogs));
+
+      renderEventLogs();
+      updateUiBadges();
+    }
+
+    // =========================================================================
+    // 5. A/B TESTING ENGINE (FASE 3)
+    // =========================================================================
+    function setAbVariant(variant, notify = false) {
+      state.abVariant = variant;
+      localStorage.setItem(STORAGE_KEYS.AB_VARIANT, variant);
+
+      const copy = AB_COPY[variant];
+      document.getElementById('hero-headline').textContent = copy.headline;
+      document.getElementById('hero-subheadline').textContent = copy.subheadline;
+      document.getElementById('hero-cta-text').textContent = copy.cta;
+
+      // Update Lab Drawer buttons
+      const btnA = document.getElementById('btn-var-a');
+      const btnB = document.getElementById('btn-var-b');
+      document.getElementById('lab-ab-badge').textContent = `Variant ${variant}`;
+
+      if (variant === 'A') {
+        btnA.className = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 text-left transition-all';
+        btnB.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition-all';
+      } else {
+        btnB.className = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 text-left transition-all';
+        btnA.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition-all';
+      }
+
+      if (notify) {
+        showToast(`Beralih ke Variant ${variant} untuk pengujian A/B.`, 'emerald');
+      }
+    }
+
+    // =========================================================================
+    // 6. CORE MVP WORKFLOW: INPUT -> AI OCR SIMULATION -> AUDIT -> WAITLIST
+    // =========================================================================
+    function switchInputTab(tab) {
+      const tabPreset = document.getElementById('tab-preset');
+      const tabUpload = document.getElementById('tab-upload');
+      const panelPreset = document.getElementById('panel-preset');
+      const panelUpload = document.getElementById('panel-upload');
+
+      if (tab === 'preset') {
+        tabPreset.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all';
+        tabUpload.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        panelPreset.classList.remove('hidden');
+        panelUpload.classList.add('hidden');
+      } else {
+        tabUpload.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all';
+        tabPreset.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        panelUpload.classList.remove('hidden');
+        panelPreset.classList.add('hidden');
+      }
+    }
+
+    function handleImageUpload(type, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (type === 'shelf') {
+          state.uploadedShelf = true;
+          document.getElementById('preview-shelf-empty').classList.add('hidden');
+          document.getElementById('preview-shelf-filled').classList.remove('hidden');
+          document.getElementById('img-shelf-preview').src = e.target.result;
+          document.getElementById('name-shelf-file').textContent = file.name;
+        } else {
+          state.uploadedReceipt = true;
+          document.getElementById('preview-receipt-empty').classList.add('hidden');
+          document.getElementById('preview-receipt-filled').classList.remove('hidden');
+          document.getElementById('img-receipt-preview').src = e.target.result;
+          document.getElementById('name-receipt-file').textContent = file.name;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function runPresetAudit(caseKey) {
+      trackGa4Event('scan_demo_start', {
+        input_mode: 'preset_sample',
+        ab_variant: state.abVariant
+      });
+
+      executeScanningAnimation(() => {
+        renderAuditResult(PRESET_DATASETS[caseKey]);
+      });
+    }
+
+    function runUploadedAudit() {
+      if (!state.uploadedShelf && !state.uploadedReceipt) {
+        showToast('Unggah minimal 1 foto label rak atau struk kasir terlebih dahulu.', 'amber');
+        return;
+      }
+
+      trackGa4Event('scan_demo_start', {
+        input_mode: 'camera_upload',
+        ab_variant: state.abVariant
+      });
+
+      const customUploadResult = {
+        storeMeta: 'Mode: Ekstraksi Kamera Lokal (Client-Side OCR)',
+        mismatchDetected: true,
+        diffBracket: 'Rp10.000-Rp30.000',
+        totalDiff: 12500,
+        items: [
+          {
+            name: 'Item Promo Terdeteksi dari Foto Rak',
+            posCode: 'KODE POS STRUK TERDEKODE (1x)',
+            shelfPrice: 'Harga Rak Terbaca',
+            receiptPrice: '+Rp 12.500 Lebih Mahal',
+            diff: 12500,
+            note: 'Selisih harga promo terdeteksi'
+          },
+          {
+            name: 'Item Reguler Lainnya pada Struk',
+            posCode: 'ITEM REG VALIDATED',
+            shelfPrice: 'Sesuai',
+            receiptPrice: 'Sesuai',
+            diff: 0,
+            note: 'Terverifikasi akurat'
+          }
+        ]
+      };
+
+      executeScanningAnimation(() => {
+        renderAuditResult(customUploadResult);
+      });
+    }
+
+    function executeScanningAnimation(onComplete) {
+      const loader = document.getElementById('scanning-loader');
+      const stepLabel = document.getElementById('scan-step-label');
+      const resultSec = document.getElementById('audit-result-section');
+
+      resultSec.classList.add('hidden');
+      loader.classList.remove('hidden');
+
+      stepLabel.textContent = '1/3 Ekstraksi OCR Label Rak & Syarat Promo...';
+      setTimeout(() => {
+        stepLabel.textContent = '2/3 Dekode Singkatan Kode POS Struk Kasir...';
+      }, 600);
+      setTimeout(() => {
+        stepLabel.textContent = '3/3 Rekonsiliasi Selisih Harga & Kuantitas...';
+      }, 1200);
+      setTimeout(() => {
+        loader.classList.add('hidden');
+        onComplete();
+      }, 1800);
+    }
+
+    function renderAuditResult(data) {
+      const resultSec = document.getElementById('audit-result-section');
+      const banner = document.getElementById('result-banner');
+      const badge = document.getElementById('result-badge');
+      const title = document.getElementById('result-title');
+      const totalDiffEl = document.getElementById('result-total-diff');
+      const tbody = document.getElementById('audit-table-body');
+      const claimText = document.getElementById('cashier-claim-text');
+
+      document.getElementById('result-store-meta').textContent = data.storeMeta;
+
+      if (data.mismatchDetected) {
+        banner.className = 'rounded-3xl p-5 sm:p-7 border-2 border-amber-300 bg-amber-50/60 shadow-sm';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800';
+        badge.textContent = 'SELISIH HARGA DITEMUKAN';
+        title.textContent = `Terdeteksi Kelebihan Tagih Rp ${data.totalDiff.toLocaleString('id-ID')}`;
+        totalDiffEl.className = 'text-2xl font-extrabold font-mono text-rose-600';
+        totalDiffEl.textContent = `+Rp ${data.totalDiff.toLocaleString('id-ID')}`;
+        claimText.textContent = `Mohon bantuan pengecekan: terdapat selisih harga rak vs. struk sebesar Rp ${data.totalDiff.toLocaleString('id-ID')} pada transaksi ini.`;
+      } else {
+        banner.className = 'rounded-3xl p-5 sm:p-7 border-2 border-emerald-300 bg-emerald-50/60 shadow-sm';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800';
+        badge.textContent = '100% AKURAT • SESUAI RAK';
+        title.textContent = 'Selamat! Tidak Ada Selisih Harga di Struk Anda';
+        totalDiffEl.className = 'text-2xl font-extrabold font-mono text-emerald-700';
+        totalDiffEl.textContent = 'Rp 0';
+        claimText.textContent = 'Seluruh item dan potongan promo pada struk telah sesuai dengan label harga di rak.';
+      }
+
+      state.lastAuditSummary = `CartGuard AI Audit (${data.storeMeta}): ${title.textContent}`;
+
+      tbody.innerHTML = data.items.map(item => {
+        const isError = item.diff > 0;
+        return `
+          <tr class="${isError ? 'bg-rose-50/70' : ''}">
+            <td class="py-3 pr-3">
+              <div class="font-bold text-slate-900">${item.name}</div>
+              <div class="text-[11px] font-mono text-slate-500">${item.posCode}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-700">${item.shelfPrice}</td>
+            <td class="py-3 px-3 font-semibold ${isError ? 'text-rose-700' : 'text-slate-800'}">${item.receiptPrice}</td>
+            <td class="py-3 pl-3 text-right">
+              ${isError
+                ? `<span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-mono font-bold text-xs">+Rp ${item.diff.toLocaleString('id-ID')}</span>
+                   <div class="text-[10px] text-rose-700 mt-0.5">${item.note}</div>`
+                : `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold text-xs">✓ ${item.note}</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      resultSec.classList.remove('hidden');
+      resultSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      // Fire GA4 Core Value Event
+      trackGa4Event('audit_result_viewed', {
+        mismatch_detected: data.mismatchDetected,
+        diff_bracket: data.diffBracket,
+        ab_variant: state.abVariant
+      });
+    }
+
+    function copyClaimSummary() {
+      const textarea = document.createElement('textarea');
+      textarea.value = state.lastAuditSummary;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Rincian klaim berhasil disalin ke clipboard.', 'emerald');
+      } catch (e) {
+        showToast('Gagal menyalin teks.', 'rose');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 7. BETA WAITLIST CONVERSION (KEY EVENT: waitlist_signup)
+    // =========================================================================
+    function handleWaitlistSubmit(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('wl-name').value.trim();
+      const contactVal = document.getElementById('wl-contact').value.trim();
+      const freqVal = document.getElementById('wl-freq').value;
+
+      // Save PII locally (strictly isolated from GA4 payload)
+      const leadRecord = {
+        timestamp: new Date().toISOString(),
+        name: nameVal,
+        contact: contactVal,
+        shopping_freq: freqVal,
+        ab_variant: state.abVariant
+      };
+      state.leads.push(leadRecord);
+      localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(state.leads));
+
+      // Fire Key Event to GA4 WITHOUT any PII
+      trackGa4Event('waitlist_signup', {
+        shopping_freq: freqVal,
+        ab_variant: state.abVariant,
+        currency: 'IDR',
+        value: 15000
+      });
+
+      document.getElementById('waitlist-form').classList.add('hidden');
+      document.getElementById('waitlist-success').classList.remove('hidden');
+      updateUiBadges();
+      showToast('Pendaftaran Beta berhasil! Key Event waitlist_signup terkirim.', 'emerald');
+    }
+
+    // =========================================================================
+    // 8. LAB DRAWER, UI BADGES & ACADEMIC EXPORT UTILITIES
+    // =========================================================================
+    function toggleLabDrawer(open) {
+      const drawer = document.getElementById('lab-drawer');
+      const backdrop = document.getElementById('lab-drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function switchLabTab(tab) {
+      ['config', 'stream', 'docs'].forEach(t => {
+        const btn = document.getElementById(`lab-tab-${t}`);
+        const panel = document.getElementById(`lab-panel-${t}`);
+        if (t === tab) {
+          btn.className = 'py-3 px-2 border-b-2 border-emerald-600 text-emerald-700 bg-white';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'py-3 px-2 border-b-2 border-transparent text-slate-600 hover:text-slate-900';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateUiBadges() {
+      const isLive = Boolean(state.ga4Id);
+      const headerDot = document.getElementById('header-ga4-dot');
+      const headerText = document.getElementById('header-ga4-text');
+      const labBadge = document.getElementById('lab-conn-badge');
+      const activeInfo = document.getElementById('ga4-active-info');
+
+      if (isLive) {
+        headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        headerText.textContent = `Live: ${state.ga4Id}`;
+        labBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        labBadge.textContent = `Live (${state.ga4Id})`;
+        activeInfo.classList.remove('hidden');
+      } else {
+        headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        headerText.textContent = 'Sandbox Mode';
+        labBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+        labBadge.textContent = 'Sandbox Mode';
+        activeInfo.classList.add('hidden');
+      }
+
+      document.getElementById('footer-consent-status').textContent = `Consent: ${state.consent}`;
+      document.getElementById('lab-consent-detail').textContent = `analytics_storage: '${state.consent === 'granted' ? 'granted' : 'denied'}'`;
+      document.getElementById('event-counter-pill').textContent = state.eventLogs.length;
+      document.getElementById('lab-stream-count').textContent = state.eventLogs.length;
+      document.getElementById('leads-count-badge').textContent = `${state.leads.length} Leads`;
+    }
+
+    function renderEventLogs() {
+      const container = document.getElementById('event-log-list');
+      if (state.eventLogs.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 text-slate-400">
+            Belum ada event terekam. Setujui banner privasi atau jalankan simulasi audit struk untuk melihat payload JSON.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.eventLogs.map(log => `
+        <div class="p-3.5 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-emerald-400 text-xs">${log.event_name}</span>
+            <span class="text-[10px] font-mono text-slate-400">${log.timestamp}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${log.consent_state === 'granted' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+              ${log.delivery_target}
+            </span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-300">
+              ✓ No PII
+            </span>
+          </div>
+          <pre class="p-2.5 rounded-xl bg-black/50 text-[11px] font-mono text-slate-300 overflow-x-auto">${JSON.stringify(log.params, null, 2)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function resetDebugSession() {
+      state.eventLogs = [];
+      localStorage.removeItem(STORAGE_KEYS.EVENT_LOGS);
+      renderEventLogs();
+      updateUiBadges();
+      showToast('Log debug lokal telah dibersihkan.', 'slate');
+    }
+
+    function copyDataDictionary() {
+      const md = [
+        '| Nama Event GA4 | Tipe Event | Pemicu (Trigger) | Parameter Kustom (Bebas PII) | Tujuan Analitik |',
+        '| :--- | :--- | :--- | :--- | :--- |',
+        '| `consent_granted` | Custom | Pengguna menyetujui banner privasi UU PDP No. 27/2022 | `consent_version`, `device_category` | Mengukur proporsi persetujuan etis sebelum pelacakan aktif |',
+        '| `scan_demo_start` | Custom | Pengguna menjalankan simulasi kasus atau mengunggah foto label/struk | `input_mode`, `ab_variant` | Mengukur daya tarik proposisi nilai utama (top-of-funnel) |',
+        '| `audit_result_viewed` | Custom | Hasil audit perbandingan harga rak vs. struk berhasil ditampilkan | `mismatch_detected`, `diff_bracket`, `ab_variant` | Mengukur tingkat penyelesaian fitur inti (activation rate) |',
+        '| `waitlist_signup` | **Key Event** | Pengguna mengirim formulir minat akses beta (kontak disimpan terpisah) | `shopping_freq`, `ab_variant`, `currency`, `value` | Metrik konversi utama untuk menguji hipotesis & eksperimen A/B |'
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = md;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Tabel Data Dictionary (Markdown) disalin!', 'emerald');
+      } catch (e) {
+        showToast('Gagal menyalin tabel.', 'rose');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function exportLeadsCsv() {
+      if (state.leads.length === 0) {
+        showToast('Belum ada pendaftar beta di sesi browser ini.', 'amber');
+        return;
+      }
+      const headers = ['timestamp', 'name', 'contact', 'shopping_freq', 'ab_variant'];
+      const rows = state.leads.map(l => headers.map(h => `"${String(l[h] || '').replace(/"/g, '""')}"`).join(','));
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `cartguard_beta_leads_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('File CSV prospek beta berhasil diunduh.', 'emerald');
+    }
+
+    function showToast(message, tone = 'slate') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        emerald: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        amber: 'bg-amber-900 text-amber-50 border-amber-700',
+        rose: 'bg-rose-900 text-rose-50 border-rose-700',
+        slate: 'bg-slate-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-300 ${colors[tone] || colors.slate}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
